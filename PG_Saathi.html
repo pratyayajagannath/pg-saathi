@@ -235,6 +235,7 @@ body.inbp #helpbtn{bottom:96px}
 .pbanner{background:#fff4d6;border-bottom:1px solid #f0d58a;padding:10px 14px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pbanner.warn{background:#fde8ea;border-color:#f3c2c8}
 .vc{list-style:none;padding:0;margin:8px 0;counter-reset:s}.vc li{position:relative;padding:8px 8px 8px 40px;border-left:3px solid var(--c);margin-left:14px}.vc li:before{counter-increment:s;content:counter(s);position:absolute;left:-15px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}.vc li small{display:block;color:var(--c);font-size:12px}
 .vclegend{display:flex;flex-wrap:wrap;gap:6px}.vclegend span{font-size:12px;padding:3px 8px;border-radius:12px;background:var(--c);color:#fff}
+.badin{border-color:#c8102e !important;background:#fff4f4 !important}.fieldwarn{display:block;color:#c8102e;font-size:13px;margin:-4px 0 8px}.disc{font-size:13px;color:#1d3a8a;background:#eef2ff;border-radius:10px;padding:8px 10px;margin:14px 4px 4px;line-height:1.45}
 .hrow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.hrow span{flex:1;margin-right:8px;font-size:15px}.seg.sm{margin:0;flex:none}.seg.sm button{min-width:42px;min-height:40px}
 @media(max-width:380px){.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{
@@ -1549,7 +1550,13 @@ function back() {
 }
 window.saathiBack = back;
 function setNav(t) { $$('.snav button').forEach(function (b) { b.className = b.getAttribute('data-nav') === t ? 'on' : ''; }); }
-function toast(t) { var e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 3200); }
+function toastFace(t) {
+  t = String(t || ''); if (/^[\u2600-\u27BF\uD83C-\uDBFF]/.test(t)) return t;
+  if (/भरें|चुनें|नहीं हो|नहीं बन|नहीं मिल|नहीं हुआ|नहीं है|ग़लत|ख़राब|कम है|पक्का|पहले|Enter|Choose|Could not|not a valid|damaged|First|wrong|low/i.test(t)) return '😟 ' + t;
+  if (/सेव|हो गया|आ गया|हटा दिया|भेज|कर दिया|Saved|Copied|restored|Fixed|Deleted|saved|sent/i.test(t)) return '✅ ' + t;
+  return t;
+}
+function toast(t) { var e = $('#toast'); t = toastFace(t); e.textContent = t; e.className = 'on'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ''; }, 3200); }
 
 var ICON = {
   people: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M12 20c0-3.3 2.7-6 6-6',
@@ -1658,6 +1665,7 @@ function vHome() {
   h += '<div class="card"><h3>' + ic('ledger') + ' मेरे पीजी की स्थिति</h3><div class="kpis"><div><b>' + DB.members.length + '</b>सदस्य</div><div><b>' + rs(s.cash) + '</b>नकद शेष</div><div><b>' + rs(s.bank) + '</b>बैंक शेष</div><div><b>' + rs(s.sales) + '</b>कुल बिक्री</div></div><button class="btn2" data-go="rec-report">पूरी रिपोर्ट देखें ›</button></div>';
   h += '<button class="cta help" data-a="help">' + ic('help') + '<span><b>अटक गए? मदद लें</b><small>हर स्क्रीन पर नीचे दाईं ओर "?" बटन भी है</small></span>›</button>';
   h += '<button class="cta" data-a="shareapp">' + ic('wa') + '<span><b>' + L2('यह ऐप WhatsApp पर भेजें', 'Send this app on WhatsApp') + '</b><small>' + L2('दूसरी दीदियों और उद्योग सखियों को', 'To other members and Udyog Sakhis') + '</small></span>›</button>';
+  h += '<p class="disc">🔒 ' + L2('आपका सारा डेटा केवल इसी फ़ोन में रहता है। ऐप बनाने वाले के पास या किसी सर्वर पर आपका कोई डेटा नहीं जाता, न रखा जाता है।', 'All your data stays only on this phone. No data is sent to or stored with the app\'s maker or any server.') + '</p>';
   h += '<p class="credit notr">Prepared for USRLM by Pratyaya Jagannath and Mohan Pandey<br>© 2026 Dr. Pratyaya Jagannath. All rights reserved.</p>';
   return h;
 }
@@ -1903,7 +1911,7 @@ AFTER.form = function (a) {
       var w = n(o.gross) - n(o.bags), ded = Math.max(0, n(o.moist) - n(o.mlim)) / 100 * w; ded = Math.round(ded); var net = Math.max(0, w - ded);
       var q = $('[data-k="qty"]', f); if (q) q.value = String(Math.round(net * 100) / 100); o.qty = q.value; if (e) e.setAttribute('data-ded', ded);
     }
-    var mw = ''; if (a.reg === 'purchases') { var mc2 = moistFor(o.item); if (mc2 && mc2[4] && n(o.moist) > mc2[4]) mw = '<span class="badtxt">⚠ नमी ' + n(o.moist) + '% — ' + mc2[1] + ' में ' + mc2[4] + '% से ऊपर: माल लौटाएँ, सुखाकर लाने को कहें।</span><br>'; else if (mc2 && n(o.moist) > mc2[3]) mw = '<span class="fine">' + mc2[1] + ': ' + mc2[3] + '% तक बिना कटौती (' + esc(mc2[5]) + ')</span><br>'; }
+    var mw = ''; if (a.reg === 'purchases') { var mc2 = moistFor(o.item); if (mc2 && mc2[4] && n(o.moist) > mc2[4]) mw = '<span class="badtxt">😟 नमी ' + n(o.moist) + '% — ' + mc2[1] + ' में ' + mc2[4] + '% से ऊपर: माल लौटाएँ, सुखाकर लाने को कहें।</span><br>'; else if (mc2 && n(o.moist) > mc2[3]) mw = '<span class="fine">' + mc2[1] + ': ' + mc2[3] + '% तक बिना कटौती (' + esc(mc2[5]) + ')</span><br>'; }
     if (e) e.innerHTML = mw + (a.reg === 'purchases' && n(o.gross) ? 'कुल ' + inr(n(o.gross)) + ' − बोरा ' + inr(n(o.bags)) + ' − नमी कटौती ' + inr(Math.round(Math.max(0, n(o.moist) - n(o.mlim)) / 100 * (n(o.gross) - n(o.bags)))) + ' = शुद्ध <b>' + inr(n(o.qty)) + '</b><br>' : '') + 'राशि: <b>' + rs(n(o.qty) * n(o.rate)) + '</b>';
   };
   f.addEventListener('input', calc); calc();
@@ -2058,7 +2066,7 @@ function repRows(a) { var d = reportData(a.from || '', a.to || ''), p = P(), di 
 V.backup = function () {
   return head('बैकअप और रीस्टोर') + '<div class="card"><p>आपका सारा हिसाब <b>इसी फ़ोन</b> में रहता है। हर हफ़्ते बैकअप फ़ाइल बनाकर WhatsApp पर भेज दें — फ़ोन खोने/बदलने पर काम आएगी।</p><button class="btn1" data-a="bkshare">' + ic('wa', 18) + ' बैकअप बनाकर भेजें</button><button class="btn2" data-a="bksave">बैकअप फ़ाइल सेव करें</button></div>' +
     '<div class="card"><h3>रीस्टोर (बैकअप से डेटा वापस लाएँ)</h3><p class="fine">ध्यान: इससे इस फ़ोन का मौजूदा डेटा बदल जाएगा।</p><input type="file" id="bkfile" accept=".json,application/json,text/plain"></div>' +
-    snapHtml() + '<div class="card"><p class="fine">अंतिम बचत: ' + DB.members.length + ' सदस्य, ' + DB.vouchers.length + ' वाउचर, ' + DB.purchases.length + ' क्रय, ' + DB.sales.length + ' बिक्री।</p></div>';
+    '<p class="disc">🔒 ' + L2('डेटा केवल इसी फ़ोन में है — ऐप बनाने वाले के पास कोई कॉपी नहीं। इसलिए बैकअप आपकी ज़िम्मेदारी है।', 'Data is only on this phone — the app\'s maker keeps no copy. So the backup is your responsibility.') + '</p>' + snapHtml() + '<div class="card"><p class="fine">अंतिम बचत: ' + DB.members.length + ' सदस्य, ' + DB.vouchers.length + ' वाउचर, ' + DB.purchases.length + ' क्रय, ' + DB.sales.length + ' बिक्री।</p></div>';
 };
 AFTER.backup = function () { $('#bkfile').addEventListener('change', function () { var f = this.files && this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var o = JSON.parse(r.result); if (!o || !o.profile || !Array.isArray(o.vouchers)) throw 0; DB = o; save(); toast('डेटा वापस आ गया'); cur = { v: 'home' }; stack = []; render(); } catch (e) { toast('यह सही बैकअप फ़ाइल नहीं है'); } }; r.readAsText(f); }); };
 function backupBlob() { DB.savedAt = new Date().toISOString(); return new Blob([JSON.stringify(DB)], { type: 'application/json' }); }
@@ -2403,7 +2411,7 @@ AFTER.moist = function () {
     var c = MOIST.filter(function (x) { return x[0] === o.crop; })[0], w = n(o.w), m = n(o.m), out = $('#mcout');
     if (!c || !w || !m) { out.innerHTML = '<p class="fine">वज़न और नमी भरें। स्रोत: ' + esc(c ? c[5] : '') + '</p>'; return; }
     var k = moistCut(w, m, c[3]), rej = c[4] && m > c[4];
-    out.innerHTML = '<div class="res' + (rej ? ' bad' : '') + '">' + (m <= c[3] ? '✓ नमी ठीक है — कोई कटौती नहीं।' : rej ? '✗ नमी ' + m + '% — ' + c[4] + '% से ज़्यादा। माल लौटाएँ, सुखाकर लाने को कहें।' : 'नमी ' + (Math.round((m - c[3]) * 10) / 10) + '% ज़्यादा है।') +
+    out.innerHTML = '<div class="res' + (rej ? ' bad' : '') + '">' + (m <= c[3] ? '🙂 नमी ठीक है — कोई कटौती नहीं।' : rej ? '😟 नमी ' + m + '% — ' + c[4] + '% से ज़्यादा। माल लौटाएँ, सुखाकर लाने को कहें।' : 'नमी ' + (Math.round((m - c[3]) * 10) / 10) + '% ज़्यादा है।') +
       (m > c[3] && !rej ? '<br>कटौती (पूरे मूल्य वाला तरीका, जैसे FCI): <b>' + inr(k.flat) + ' किलो</b> → शुद्ध ' + inr(Math.round((w - k.flat) * 10) / 10) + ' किलो<br>सुखाने के बाद असली वज़न का तरीका: ' + inr(k.dry) + ' किलो कम' : '') +
       '</div><p class="fine">स्रोत: ' + esc(c[5]) + '। ऐप की ख़रीद पर्ची पहला (पूरे मूल्य वाला) तरीका इस्तेमाल करती है। जो भी तरीका चुनें, बैठक में तय करके सबको बताएँ।</p>';
   };
@@ -2710,7 +2718,7 @@ function checks() {
 V.check = function () {
   var list = checks();
   return head(L2('हिसाब की जाँच', 'Check the accounts'), L2('सभी रजिस्टर आपस में मिलते हैं या नहीं', 'Whether all registers tally with each other')) +
-    (list.length ? '<div class="card">' + list.map(function (x) { return '<div class="ck ' + x[0] + '"><span>' + (x[0] === 'bad' ? '✗ ' : '⚠ ') + esc(x[1]) + '</span>' + (x[2] ? '<button class="btn3 sm" data-a="ckfix" data-k="' + x[2] + '" data-id="' + esc(x[3]) + '">' + L2('ठीक करें', 'Fix') + '</button>' : '') + '</div>'; }).join('') + '</div>' : '<div class="res">✓ ' + L2('सब रजिस्टर आपस में मिलते हैं। कोई ग़लती नहीं मिली।', 'All registers tally. No mistakes found.') + '</div>') +
+    (list.length ? '<div class="card">' + list.map(function (x) { return '<div class="ck ' + x[0] + '"><span>' + (x[0] === 'bad' ? '😟 ' : '🤔 ') + esc(x[1]) + '</span>' + (x[2] ? '<button class="btn3 sm" data-a="ckfix" data-k="' + x[2] + '" data-id="' + esc(x[3]) + '">' + L2('ठीक करें', 'Fix') + '</button>' : '') + '</div>'; }).join('') + '</div>' : '<div class="res">🎉 ' + L2('सब रजिस्टर आपस में मिलते हैं। कोई ग़लती नहीं मिली।', 'All registers tally. No mistakes found.') + '</div>') +
     '<div class="card"><h3>' + L2('जाँच कैसे होती है', 'How the check works') + '</h3><ul><li>' + L2('हर भुगतान वाली पर्ची और हर मिली बिक्री का वाउचर कैश बुक में है?', 'Does every paid slip and received sale have a voucher in the cash book?') + '</li><li>' + L2('हर ख़रीद/बिक्री वाउचर क्रय/बिक्री रजिस्टर में है? (स्टॉक के लिए ज़रूरी)', 'Is every purchase/sale voucher in the purchase/sales register? (needed for stock)') + '</li><li>' + L2('नकद या बैंक किसी दिन शून्य से कम तो नहीं?', 'Does cash or bank go below zero on any day?') + '</li><li>' + L2('स्टॉक शून्य से कम तो नहीं? सदस्य और अंश रजिस्टर में अंश बराबर?', 'Is stock below zero? Do shares match in member and share registers?') + '</li></ul><p class="fine">' + L2('हर महीने की बैठक से पहले और MIS भरने से पहले यह जाँच चलाएँ।', 'Run this check before every monthly meeting and before filling MIS.') + '</p></div>';
 };
 HELP.check = [L2('लाल ✗ पहले ठीक करें — वे पैसे के हिसाब की ग़लती हैं।', 'Fix red ✗ first — they are money mistakes.'), L2('"ठीक करें" दबाने पर ऐप वाउचर बना देता है या सही रिकॉर्ड खोल देता है।', '"Fix" makes the voucher or opens the right record.')];
@@ -2981,6 +2989,13 @@ document.addEventListener('click', function (e) {
 $('#helpbtn').addEventListener('click', function () { openSheet(helpHtml()); });
 $('#sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
 window.pgBackShell = back; window.pgGo = go;
+/* ग़लत भरा तो 😟 — अंक वाले खाने में अक्षर, शून्य से कम आदि */
+document.addEventListener('input', function (e) {
+  var el = e.target; if (!el || !el.getAttribute || el.getAttribute('inputmode') !== 'decimal') return;
+  var v = String(el.value || '').replace(/[,\s₹]/g, ''), bad = v && !/^-?[0-9\u0966-\u096F.]*$/.test(v), neg = /^-/.test(v), w = el.parentNode.querySelector('.fieldwarn');
+  if (bad || neg) { el.classList.add('badin'); if (!w) { w = document.createElement('small'); w.className = 'fieldwarn'; el.parentNode.appendChild(w); } w.textContent = bad ? L2('😟 यहाँ केवल अंक लिखें (जैसे 125 या १२५) — ₹ या शब्द नहीं', '😟 Write only numbers here (e.g. 125) — no ₹ or words') : L2('😟 यह शून्य से कम नहीं हो सकता', '😟 This cannot be below zero'); }
+  else { el.classList.remove('badin'); if (w) w.parentNode.removeChild(w); }
+}, true);
 i18nStart(); migrateLinks(); autoSnap();
 render();
 setTimeout(weeklyFile, 4000);
