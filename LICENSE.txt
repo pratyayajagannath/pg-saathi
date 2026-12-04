@@ -1,0 +1,25 @@
+PG Saathi (पीजी साथी)
+Copyright © 2026 Dr. Pratyaya Jagannath. All rights reserved.
+Prepared for USRLM by Pratyaya Jagannath and Mohan Pandey.
+
+This software, its source code, design, text, learning content, templates and
+images are the intellectual property of Dr. Pratyaya Jagannath.
+
+Permission to use
+Members of self-help groups, producer groups, CLFs and staff of USRLM / UKSRLM and
+DAY-NRLM may download, install, use and share the unmodified app (the APK and the
+HTML file) free of charge for their own producer-group work.
+
+Not permitted without prior written permission of the copyright holder
+- copying, modifying, translating or adapting the source code or content;
+- publishing, selling, renting or redistributing the app or any part of it under
+  another name, brand or organisation;
+- using the code or content to build another product or service;
+- removing or changing this notice or the credit lines in the app.
+
+The app is provided "as is", without warranty of any kind. Figures, rules, prices
+and scheme details shown in the app are for guidance and must be confirmed with the
+relevant office before use.
+
+For permission or queries, contact Dr. Pratyaya Jagannath through
+https://pratyayajagannath.github.io
