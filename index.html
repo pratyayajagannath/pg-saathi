@@ -2912,6 +2912,17 @@ HELPQ.strategy = [['मंडी या पास में बेचें — 
 HELPQ.route = [['माल ढुलाई का किराया कैसे घटाएँ', 'How to cut transport cost', 'कृषि उत्पाद परिवहन लागत कम कैसे करें', 'reduce agricultural transport cost']];
 HELPQ.vchain = [['मूल्य श्रृंखला (वैल्यू चेन) क्या है', 'What a value chain is', 'वैल्यू चेन क्या है कृषि', 'agricultural value chain explained']];
 
+
+/* ऐप आगे भेजना: फ़ोन की अपनी शेयर सूची (WhatsApp उसमें) → WhatsApp ऐप → wa.me → कॉपी */
+function appMsg() { return L2('पीजी साथी — उत्पादक समूह का हिंदी/English ऐप: सीखें, हिसाब, व्यवसाय योजना, मंडी भाव।\nडाउनलोड करें: ', 'PG Saathi — Hindi/English app for producer groups: learning, accounts, business plan, mandi prices.\nDownload: ') + 'https://pratyayajagannath.github.io/pg-saathi/download.html'; }
+function shareAppMsg() {
+  var m = appMsg();
+  if (APP && window.PGApp.shareText) { window.PGApp.shareText(m); return; }
+  if (navigator.share) { navigator.share({ text: m }).catch(function () {}); return; }
+  try { navigator.clipboard.writeText(m); toast(L2('संदेश कॉपी हो गया — WhatsApp में चिपकाएँ', 'Message copied — paste it in WhatsApp')); } catch (e) {}
+  openExt('https://api.whatsapp.com/send?text=' + encodeURIComponent(m));
+}
+
 /* ---------------- व्यवसाय योजना ---------------- */
 function openBP() {
   $('#shell').hidden = true; $('#bp').hidden = false; document.body.classList.add('inbp'); window.scrollTo(0, 0);
@@ -2938,7 +2949,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'help') openSheet(helpHtml());
   else if (a === 'closesheet') closeSheet();
   else if (a === 'ext') openExt(t.getAttribute('data-u'));
-  else if (a === 'shareapp') openExt('https://wa.me/?text=' + encodeURIComponent(L2('पीजी साथी — उत्पादक समूह का हिंदी/English ऐप: सीखें, हिसाब, व्यवसाय योजना, मंडी भाव।\n\n📱 Android ऐप: ', 'PG Saathi — Hindi/English app for producer groups: learning, accounts, business plan, mandi prices.\n\n📱 Android app: ') + 'https://github.com/pratyayajagannath/pg-saathi/releases/latest/download/PG_Saathi.apk' + L2('\n🌐 बिना इंस्टॉल: ', '\n🌐 Without install: ') + 'https://pratyayajagannath.github.io/pg-saathi/' + L2('\n\n(APK खोलते समय "इस स्रोत से इंस्टॉल की अनुमति" दें)', '\n\n(Allow "install from this source" when opening the APK)')));
+  else if (a === 'shareapp') shareAppMsg();
   else if (a === 'raddstop') { var rr = DB.route || { stops: [] }; rr.stops = (rr.stops || []).concat([{ v: '', kg: '' }]); DB.route = rr; save(); render(); }
   else if (a === 'rprint') openPrint(L2('रास्ता योजना', 'Route plan'), $('#rtout').innerHTML.replace(/<div class="bar">[\s\S]*?<\/div>/, ''), false);
   else if (a === 'ckfix') ckFix(t.getAttribute('data-k'), id);
